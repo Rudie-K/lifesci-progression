@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/assets/workbook.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#work">Skip to the exercises</a>
 
 <header class="topbar">
   <div class="wrap">
@@ -33,13 +33,12 @@
 </header>
 
 <main id="main">
-  <section class="hero" aria-labelledby="title">
+  <section class="hero hero-slim" aria-labelledby="title">
     <div class="hero-panel">
       <div>
-        <p class="eyebrow">Progression Workshops · Coding workbook</p>
         <p class="pill">Prototype for testing</p>
         <h1 id="title">Scientific Programming workbook</h1>
-        <p class="lead" style="color:var(--on-dark)">Everything on this page runs in your web browser. There is nothing to install and you don't need an account.</p>
+        <p class="lead" style="color:var(--on-dark)">Today you'll run some code, fix a bug, read a data file and write your first loop. It all runs in your web browser: there's nothing to install and you don't need an account.</p>
       </div>
       <div class="hero-art" aria-hidden="true">
         <svg viewBox="0 0 120 120" fill="none" stroke="#B6CCD6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M42 34 L16 60 L42 86"/><path d="M78 34 L104 60 L78 86"/><path d="M68 22 L52 98"/></svg>
@@ -51,10 +50,14 @@
     <div class="wrap">
       <h2 id="how">How this works</h2>
       <div class="note help">
-        <p><b>Work at your own pace.</b> Nobody is behind, and there is no clock on the screen.</p>
-        <p>For each exercise: read it, change the code, press <b>Run</b> to try it and <b>Check</b> to see if it's right. Use <b>Hint</b> or <b>Show answer</b> whenever you like.</p>
-        <p><b>Stuck?</b> Turn your card to the red side and one of us will come over.</p>
-        <p>Your code is saved in this browser, so reloading the page won't lose it.</p>
+        <ul>
+          <li><b>Work at your own pace.</b> Nobody is behind, and there's no clock on the screen.</li>
+          <li>Each exercise has numbered steps. Press <b>Run</b> to try your code and <b>Check</b> to see if it's right. <b>Hint</b> and <b>Show answer</b> are there whenever you want them.</li>
+          <li><b>Red error messages are normal.</b> Everyone gets them, all the time. Read the red line: it says what went wrong, and the yellow box under it explains it in plain English.</li>
+          <li><b>Stuck?</b> Turn your card to the red side and one of us will come over.</li>
+          <li>Your code is saved in this browser. If things get muddled, the <b>Restart</b> button makes the computer forget everything you've run. Your code stays in the boxes.</li>
+        </ul>
+        <p id="wb-keys">Keyboard: Ctrl + Enter runs the code (Cmd + Enter on a Mac). Tab adds spaces. To move out of a code box, press Esc, then Tab.</p>
       </div>
     </div>
   </section>
@@ -68,50 +71,96 @@
           <button type="button" data-lang="py" aria-pressed="false">Python</button>
         </div>
         <p class="wb-status" role="status" data-state="idle">Getting ready...</p>
+        <button type="button" class="btn line wb-restart" hidden disabled>Restart R</button>
       </div>
+
+      <details class="errors">
+        <summary>Errors you'll often see, and what they mean</summary>
+        <table data-only="r">
+          <tr><th><code>object 'x' not found</code></th><td>R doesn't know that name. Check the spelling and capital letters, and that the line that creates it has run. Text needs quotation marks.</td></tr>
+          <tr><th><code>could not find function</code></th><td>Check the spelling. If the function comes from a package, switch it on first with <code>library()</code>.</td></tr>
+          <tr><th><code>unexpected ...</code></th><td>A bracket, comma or quotation mark is missing or extra. Count them in pairs.</td></tr>
+          <tr><th><code>non-numeric argument</code></th><td>You tried to do maths with text. Numbers don't need quotation marks.</td></tr>
+        </table>
+        <table data-only="py">
+          <tr><th><code>NameError</code></th><td>Python doesn't know that name. Check the spelling and capital letters, and that the line that creates it has run. Text needs quotation marks.</td></tr>
+          <tr><th><code>SyntaxError</code></th><td>A bracket, quotation mark, comma or colon is missing or extra.</td></tr>
+          <tr><th><code>IndentationError</code></th><td>Lines inside a loop need 4 spaces in front of them.</td></tr>
+          <tr><th><code>TypeError</code></th><td>Usually maths with text. Numbers don't need quotation marks.</td></tr>
+        </table>
+      </details>
 
       <h3 class="part">Part 1: Basics</h3>
       <div class="ex-list">
         <article class="card ex" id="ex1">
-          <p class="tag">Exercise 1 · Fix it · about 3 minutes</p>
+          <p class="tag">Exercise 1 · Try it · about 3 minutes</p>
+          <h3>Your first Run</h3>
+          <p>Code is a list of instructions for the computer. This code saves a name, then prints a greeting.</p>
+          <p class="steps-label">Steps</p>
+          <ol class="steps">
+            <li>Press <b>Run</b> and look at the output.</li>
+            <li>Change <code>Ada</code> to your own name. Keep the quotation marks.</li>
+            <li>Press <b>Run</b> again, then <b>Check</b>.</li>
+          </ol>
+          <div class="wb" data-ex="ex1" data-num="1"></div>
+        </article>
+
+        <article class="card ex" id="ex2">
+          <p class="tag">Exercise 2 · Fix it · about 4 minutes</p>
           <h3>Grams to kilograms</h3>
-          <p>A balance in the field reads in grams, but the paper you're comparing with reports body mass in kilograms. There are 1000 grams in a kilogram.</p>
-          <p class="task"><b>Your task:</b> the code below should turn 3750 g into 3.75 kg, but it has one mistake. Fix it, press Run, then press Check.</p>
-          <div class="wb" data-ex="ex1"></div>
+          <p>A field balance reads in grams, but the paper you're comparing with uses kilograms. There are 1000 grams in a kilogram, so 3750 g should be 3.75 kg.</p>
+          <p class="steps-label">Steps</p>
+          <ol class="steps">
+            <li>Press <b>Run</b>. Does the answer look right?</li>
+            <li>Find the one mistake and fix it.</li>
+            <li>Press <b>Check</b>.</li>
+          </ol>
+          <div class="wb" data-ex="ex2" data-num="2"></div>
         </article>
       </div>
 
       <h3 class="part">Part 2: Data</h3>
       <div class="ex-list">
-        <article class="card ex" id="ex2">
-          <p class="tag">Exercise 2 · Write it · about 6 minutes</p>
-          <h3>Load a package and read a data file</h3>
-          <div data-only="r">
-            <p>A <b>package</b> is a set of extra tools that someone else has written. In RStudio you install a package once with <code>install.packages("janitor")</code>, then switch it on each session with <code>library(janitor)</code>. Here, <code>janitor</code> is already installed, so you only need <code>library()</code>.</p>
-            <p>Data files often have messy column names, like <code>Body Mass (g)</code>. The <code>clean_names()</code> function from <code>janitor</code> turns these into tidy names that are easy to type, like <code>body_mass_g</code>.</p>
-            <p>When you switch on <code>janitor</code>, R prints a message about objects being "masked". That's normal, not an error.</p>
-            <p>Here is how to read a file and see its column names:</p>
-            <pre class="code"><code>library(janitor)                       # switch on the janitor package
-penguins &lt;- read.csv("penguins.csv")   # read the file into a table
-names(penguins)                        # show the column names</code></pre>
-            <p class="task"><b>Your task:</b> read <code>penguins.csv</code> into <code>penguins</code>, tidy the column names with <code>clean_names()</code>, then show them. You should see <code>body_mass_g</code> in the list.</p>
-          </div>
-          <div data-only="py">
-            <p>A <b>package</b> is a set of extra tools that someone else has written. In Python you switch one on with <code>import</code>. <code>pandas</code> is the standard package for tables, and by habit everyone calls it <code>pd</code>.</p>
-            <p>Data files often have messy column names, like <code>Body Mass (g)</code>. In R, the <code>janitor</code> package has a <code>clean_names()</code> function that turns these into tidy names like <code>body_mass_g</code>. We've written the same function for you in a file called <code>workshop</code>.</p>
-            <p>Here is how to read a file and see its column names:</p>
-            <pre class="code"><code>import pandas as pd                      # switch on pandas, call it pd
-penguins = pd.read_csv("penguins.csv")   # read the file into a table
-print(penguins.columns)                  # show the column names</code></pre>
-            <p class="task"><b>Your task:</b> read <code>penguins.csv</code> into <code>penguins</code>, tidy the column names with <code>clean_names()</code>, then show them. You should see <code>body_mass_g</code> in the list.</p>
-          </div>
-          <div class="wb" data-ex="ex2"></div>
-        </article>
-
         <article class="card ex" id="ex3">
           <p class="tag">Exercise 3 · Write it · about 8 minutes</p>
+          <h3>Load a package and read a data file</h3>
+          <div data-only="r">
+            <p>A <b>package</b> is a set of extra tools that someone else has written. You switch one on with <code>library()</code>. (In RStudio you'd install it once first with <code>install.packages()</code>. Here it's already installed.)</p>
+            <p>Data files often have messy column names, like <code>Body Mass (g)</code>. The <code>janitor</code> package has a function, <code>clean_names()</code>, that turns them into tidy names like <code>body_mass_g</code>.</p>
+            <p>When you switch on <code>janitor</code>, R prints a message about things being "masked". That's normal, not an error.</p>
+            <p>Here's how to read a file and see its column names:</p>
+            <pre class="code"><code>library(janitor)
+penguins &lt;- read.csv("penguins.csv")
+names(penguins)</code></pre>
+          </div>
+          <div data-only="py">
+            <p>A <b>package</b> is a set of extra tools that someone else has written. You switch one on with <code>import</code>. <code>pandas</code> is the usual package for tables, and everyone gives it the short nickname <code>pd</code>.</p>
+            <p>Data files often have messy column names, like <code>Body Mass (g)</code>. We've written a small function, <code>clean_names()</code>, that turns them into tidy names like <code>body_mass_g</code>. It's in a file called <code>workshop</code>.</p>
+            <p>Here's how to read a file and see its column names:</p>
+            <pre class="code"><code>import pandas as pd
+penguins = pd.read_csv("penguins.csv")
+print(list(penguins.columns))</code></pre>
+          </div>
+          <p class="steps-label">Steps</p>
+          <ol class="steps" data-only="r">
+            <li>Switch on the package: <code>library(janitor)</code></li>
+            <li>Read the file into <code>penguins</code>, as in the example above.</li>
+            <li>Tidy the names and save them back: <code>penguins &lt;- clean_names(penguins)</code></li>
+            <li>Show the names with <code>names(penguins)</code>, then press <b>Check</b>. You should see <code>body_mass_g</code>.</li>
+          </ol>
+          <ol class="steps" data-only="py">
+            <li>Switch on pandas: <code>import pandas as pd</code></li>
+            <li>Read the file into <code>penguins</code>, as in the example above.</li>
+            <li>Get our helper with <code>from workshop import clean_names</code>, then tidy the names and save them back: <code>penguins = clean_names(penguins)</code></li>
+            <li>Show the names with <code>print(list(penguins.columns))</code>, then press <b>Check</b>. You should see <code>body_mass_g</code>.</li>
+          </ol>
+          <div class="wb" data-ex="ex3" data-num="3"></div>
+        </article>
+
+        <article class="card ex" id="ex4">
+          <p class="tag">Exercise 4 · Write it · about 8 minutes</p>
           <h3>Add things up with a loop</h3>
-          <p>A <b>loop</b> repeats the same step for every value in a list. The simplest loop prints each value:</p>
+          <p>A <b>loop</b> repeats the same step for every value in a list. This loop prints each value:</p>
           <pre class="code" data-only="r"><code>masses &lt;- c(3750, 3800, 3250, 3450, 3650)
 for (m in masses) {
   print(m)
@@ -119,20 +168,45 @@ for (m in masses) {
           <pre class="code" data-only="py"><code>masses = [3750, 3800, 3250, 3450, 3650]
 for m in masses:
     print(m)</code></pre>
-          <p><code>m</code> is a temporary name: each time round the loop, it holds the next value. <span data-only="r">The lines inside <code>{ }</code> run once for each value.</span><span data-only="py">The indented lines (4 spaces in) run once for each value.</span></p>
-          <p>To add values up, start a <b>total</b> at 0 before the loop, then add each value to it inside the loop.</p>
-          <p class="task"><b>Your task:</b> write a <code>for</code> loop that adds each of the five masses to <code>total</code>. The last lines then work out the mean. You should get 3580.</p>
-          <div class="wb" data-ex="ex3"></div>
+          <p><code>m</code> is a temporary name: each time round the loop, it holds the next value. <span data-only="r">The lines inside <code>{ }</code> run once for each value.</span><span data-only="py">The lines with 4 spaces in front run once for each value.</span></p>
+          <p class="steps-label">Steps</p>
+          <ol class="steps" data-only="r">
+            <li>Copy the loop from the example into the gap in the code box.</li>
+            <li>Inside the <code>{ }</code>, change <code>print(m)</code> to <code>total &lt;- total + m</code>. This adds each mass to the total.</li>
+            <li>Press <b>Check</b>. The mean should be 3580.</li>
+          </ol>
+          <ol class="steps" data-only="py">
+            <li>Copy the loop from the example into the gap in the code box.</li>
+            <li>On the indented line, change <code>print(m)</code> to <code>total = total + m</code>. This adds each mass to the total.</li>
+            <li>Press <b>Check</b>. The mean should be 3580.</li>
+          </ol>
+          <div class="wb" data-ex="ex4" data-num="4"></div>
           <p><span data-only="r">R can also do this in one step with <code>mean(masses)</code>.</span><span data-only="py">Python can also do this in one step with <code>sum(masses) / len(masses)</code>.</span> The loop shows what happens underneath, and the same pattern works for jobs that have no ready-made function.</p>
         </article>
       </div>
     </div>
   </section>
 
+  <section class="band" aria-labelledby="recap">
+    <div class="wrap">
+      <h2 id="recap">What you did today</h2>
+      <ul class="recap">
+        <li>Ran code and changed it</li>
+        <li>Found and fixed a bug</li>
+        <li>Switched on a package</li>
+        <li>Read a data file into a table and tidied its column names</li>
+        <li>Wrote a loop that adds up a list of numbers</li>
+      </ul>
+      <p>These are the first steps every coder takes. If some of them felt hard, that's completely normal: you've now seen each one work, and you can come back to this page any time.</p>
+    </div>
+  </section>
+
   <section class="band" aria-labelledby="next">
     <div class="wrap">
-      <h2 id="next">Keep going after the workshop</h2>
-      <p>In the full version, this section will have step-by-step instructions for carrying on in Google Colab or RStudio, with a practice notebook and its answers.</p>
+      <h2 id="next">Want to keep going?</h2>
+      <p>If you've finished and fancy more, ask one of us for the practice notebook in Google Colab. We'll help you get it set up. There's no expectation to do this: leaving once you've finished is completely fine.</p>
+      <p data-only="r">Everything you wrote here also works in RStudio and in R in Google Colab.</p>
+      <p data-only="py">Everything you wrote here also works in Google Colab.</p>
       <p>The penguin data comes from the Palmer Station Long Term Ecological Research programme (Gorman, Williams and Fraser, 2014).</p>
     </div>
   </section>
@@ -155,7 +229,7 @@ window.WORKBOOK = {
 
 def clean_names(df):
     """Tidy column names: lower case, with underscores instead of spaces and symbols.
-    'Body Mass (g)' becomes 'body_mass_g'. Works like clean_names() from R's janitor package."""
+    'Body Mass (g)' becomes 'body_mass_g'."""
     new_names = {}
     for name in df.columns:
         new_names[name] = re.sub(r"[^0-9a-zA-Z]+", "_", str(name)).strip("_").lower()
@@ -164,33 +238,81 @@ def clean_names(df):
   exercises: {
     ex1: {
       r: {
+        starter: `# Press Run to see what this does.
+my_name <- "Ada"
+print(paste("Hello,", my_name))`,
+        answer: `# Your name goes inside the quotes
+my_name <- "Sam"
+print(paste("Hello,", my_name))`,
+        hint: `<p>Only change the letters between the quotation marks, so the line reads like <code>my_name &lt;- "Sam"</code>.</p>`,
+        clear: ['my_name'],
+        check: `if (!exists("my_name", inherits = FALSE)) {
+  "Not yet: keep the line that starts my_name <-"
+} else if (!is.character(my_name)) {
+  "Not yet: names are text, so they need quotation marks around them."
+} else if (identical(my_name, "Ada")) {
+  "Nearly: the code works. Now change Ada to your own name."
+} else if (!nzchar(trimws(my_name))) {
+  "Not yet: there's nothing between the quotation marks."
+} else {
+  paste0("Correct: hello, ", my_name, ". You've just run and changed your first code.")
+}`
+      },
+      py: {
+        starter: `# Press Run to see what this does.
+my_name = "Ada"
+print("Hello, " + my_name)`,
+        answer: `# Your name goes inside the quotes
+my_name = "Sam"
+print("Hello, " + my_name)`,
+        hint: `<p>Only change the letters between the quotation marks, so the line reads like <code>my_name = "Sam"</code>.</p>`,
+        clear: ['my_name'],
+        check: `def _check():
+    g = globals()
+    if "my_name" not in g:
+        return "Not yet: keep the line that starts my_name ="
+    v = g["my_name"]
+    if not isinstance(v, str):
+        return "Not yet: names are text, so they need quotation marks around them."
+    if v == "Ada":
+        return "Nearly: the code works. Now change Ada to your own name."
+    if not v.strip():
+        return "Not yet: there's nothing between the quotation marks."
+    return f"Correct: hello, {v}. You've just run and changed your first code."
+_check()`
+      }
+    },
+    ex2: {
+      r: {
         starter: `# A penguin weighs 3750 grams.
-# This should turn that into kilograms, but there is one mistake.
+# One line has a mistake.
 mass_g <- 3750
 mass_kg <- mass_g * 1000
 mass_kg`,
         answer: `mass_g <- 3750
+# Divide by 1000 to go from g to kg
 mass_kg <- mass_g / 1000
 mass_kg`,
         hint: `<p>Going from grams to kilograms, should the number get bigger or smaller? Which symbol makes a number smaller: <code>*</code> or <code>/</code>?</p>`,
         clear: ['mass_kg'],
         check: `if (!exists("mass_kg", inherits = FALSE)) {
-  "Not yet: there's no mass_kg yet. Keep the line that starts mass_kg <-"
+  "Not yet: keep the line that starts mass_kg <-"
 } else if (!is.numeric(mass_kg)) {
   "Not yet: mass_kg should be a number, without quotation marks."
 } else if (isTRUE(all.equal(mass_kg, 3.75))) {
-  "Correct: 3750 g is 3.75 kg."
+  "Correct: 3750 g is 3.75 kg. You've fixed your first bug."
 } else {
   paste0("Not yet: mass_kg is ", format(mass_kg), ", but it should be 3.75.")
 }`
       },
       py: {
         starter: `# A penguin weighs 3750 grams.
-# This should turn that into kilograms, but there is one mistake.
+# One line has a mistake.
 mass_g = 3750
 mass_kg = mass_g * 1000
 print(mass_kg)`,
         answer: `mass_g = 3750
+# Divide by 1000 to go from g to kg
 mass_kg = mass_g / 1000
 print(mass_kg)`,
         hint: `<p>Going from grams to kilograms, should the number get bigger or smaller? Which symbol makes a number smaller: <code>*</code> or <code>/</code>?</p>`,
@@ -198,37 +320,43 @@ print(mass_kg)`,
         check: `def _check():
     g = globals()
     if "mass_kg" not in g:
-        return "Not yet: there's no mass_kg yet. Keep the line that starts mass_kg ="
+        return "Not yet: keep the line that starts mass_kg ="
     v = g["mass_kg"]
     if not isinstance(v, (int, float)):
         return "Not yet: mass_kg should be a number, without quotation marks."
     if abs(v - 3.75) < 1e-9:
-        return "Correct: 3750 g is 3.75 kg."
+        return "Correct: 3750 g is 3.75 kg. You've fixed your first bug."
     return f"Not yet: mass_kg is {v}, but it should be 3.75."
 _check()`
       }
     },
-    ex2: {
+    ex3: {
       r: {
-        starter: `# 1. Switch on the janitor package
+        starter: `# 1. Switch on janitor
 
 
-# 2. Read "penguins.csv" into a variable called penguins
+# 2. Read "penguins.csv" into penguins
 
 
-# 3. Tidy the column names: penguins <- clean_names(penguins)
+# 3. Tidy the names and save them back
 
 
-# 4. Show the column names
+# 4. Show the names
 `,
-        answer: `library(janitor)
+        answer: `# 1. Switch on the package
+library(janitor)
+# 2. Read the file (name in quotes)
 penguins <- read.csv("penguins.csv")
+# 3. Tidy the names and save them back
 penguins <- clean_names(penguins)
+# 4. Show the names
 names(penguins)`,
-        hint: `<p>Start with <code>library(janitor)</code>. To read the file, use <code>penguins &lt;- read.csv("penguins.csv")</code>. The file name needs its quotation marks.</p>`,
+        hint: `<p>Start with <code>library(janitor)</code>. Then copy the <code>read.csv</code> line from the example above. The file name needs its quotation marks.</p>`,
         clear: ['penguins'],
+        require: [['library\\s*\\(\\s*janitor\\s*\\)', 'Nearly: it worked, but only because janitor was switched on earlier. Add library(janitor) as your first line, so your code works on its own.']],
+        tips: [{ code: 'clean_names\\s*\\(\\s*penguins\\s*\\)', not: 'penguins\\s*(<-|=)\\s*clean_names', msg: "you used clean_names(), but didn't save the result. Write penguins <- clean_names(penguins) so the tidy names are kept." }],
         check: `if (!exists("penguins", inherits = FALSE)) {
-  "Not yet: there's no penguins yet. Did you save the table with penguins <- ?"
+  "Not yet: there's no penguins yet. Save the table with penguins <- read.csv(...)"
 } else if (!is.data.frame(penguins)) {
   "Not yet: penguins should be a table (a data frame)."
 } else if ("bill_len" %in% names(penguins)) {
@@ -236,55 +364,61 @@ names(penguins)`,
 } else if (nrow(penguins) != 344) {
   paste0("Not yet: penguins has ", nrow(penguins), " rows, but the file has 344.")
 } else if (!"body_mass_g" %in% names(penguins)) {
-  "Nearly: the table is loaded, but the names aren't tidy yet. Use clean_names()."
+  "Nearly: the table is loaded, but the names aren't tidy yet. Use clean_names() and save the result back."
 } else {
-  "Correct: 344 penguins, with tidy column names."
+  "Correct: 344 penguins, with tidy column names. You've used a package and read real data."
 }`
       },
       py: {
-        starter: `# 1. Switch on pandas, calling it pd
+        starter: `# 1. Switch on pandas
 
 
-# 2. Read "penguins.csv" into a variable called penguins
+# 2. Read "penguins.csv" into penguins
 
 
-# 3. Tidy the column names:
-#    from workshop import clean_names
-#    penguins = clean_names(penguins)
+# 3. Tidy the names and save them back
 
 
-# 4. Show the column names
+# 4. Show the names
 `,
-        answer: `import pandas as pd
+        answer: `# 1. Switch on pandas, nicknamed pd
+import pandas as pd
 from workshop import clean_names
-
+# 2. Read the file (name in quotes)
 penguins = pd.read_csv("penguins.csv")
+# 3. Tidy the names and save them back
 penguins = clean_names(penguins)
-print(penguins.columns)`,
-        hint: `<p>Start with <code>import pandas as pd</code>. To read the file, use <code>penguins = pd.read_csv("penguins.csv")</code>. The file name needs its quotation marks.</p>`,
+# 4. Show the names
+print(list(penguins.columns))`,
+        hint: `<p>Start with <code>import pandas as pd</code>. Then copy the <code>read_csv</code> line from the example above. The file name needs its quotation marks.</p>`,
         clear: ['penguins'],
+        require: [
+          ['import\\s+pandas\\s+as\\s+pd', 'Nearly: it worked, but only because pandas was switched on earlier. Add import pandas as pd as your first line, so your code works on its own.'],
+          ['from\\s+workshop\\s+import\\s+clean_names', 'Nearly: it worked, but only because clean_names was loaded earlier. Add from workshop import clean_names near the top, so your code works on its own.']
+        ],
+        tips: [{ code: 'clean_names\\s*\\(\\s*penguins\\s*\\)', not: 'penguins\\s*=\\s*clean_names', msg: "you used clean_names(), but didn't save the result. Write penguins = clean_names(penguins) so the tidy names are kept." }],
         check: `def _check():
     import pandas as _pd
     g = globals()
     if "penguins" not in g:
-        return "Not yet: there's no penguins yet. Did you save the table with penguins = ?"
+        return "Not yet: there's no penguins yet. Save the table with penguins = pd.read_csv(...)"
     p = g["penguins"]
     if not isinstance(p, _pd.DataFrame):
         return "Not yet: penguins should be a table (a DataFrame)."
     if len(p) != 344:
         return f"Not yet: penguins has {len(p)} rows, but the file has 344."
     if "body_mass_g" not in p.columns:
-        return "Nearly: the table is loaded, but the names aren't tidy yet. Use clean_names()."
-    return "Correct: 344 penguins, with tidy column names."
+        return "Nearly: the table is loaded, but the names aren't tidy yet. Use clean_names() and save the result back."
+    return "Correct: 344 penguins, with tidy column names. You've used a package and read real data."
 _check()`
       }
     },
-    ex3: {
+    ex4: {
       r: {
         starter: `masses <- c(3750, 3800, 3250, 3450, 3650)
 total <- 0
 
-# Write a for loop here that adds each mass to total
+# Write your loop here
 
 
 
@@ -293,16 +427,17 @@ mean_mass`,
         answer: `masses <- c(3750, 3800, 3250, 3450, 3650)
 total <- 0
 
+# Add each mass to the total
 for (m in masses) {
   total <- total + m
 }
 
 mean_mass <- total / length(masses)
 mean_mass`,
-        hint: `<p>Start with the loop from the example above. Inside the <code>{ }</code>, replace <code>print(m)</code> with a line that adds <code>m</code> to the total: <code>total &lt;- total + m</code></p>`,
+        hint: `<p>Copy the 3-line loop from the example. Then replace <code>print(m)</code> with <code>total &lt;- total + m</code>, keeping it inside the <code>{ }</code>.</p>`,
         clear: ['total', 'mean_mass', 'm'],
-        mustInclude: 'for\\s*\\(',
-        mustIncludeMsg: 'Nearly: the answer is right, but try it with a for loop, as the exercise asks.',
+        require: [['for\\s*\\(', 'Nearly: the answer is right, but try it with a for loop, as the exercise asks.']],
+        tips: [{ code: 'total\\s*\\+\\s*m', not: 'total\\s*(<-|=)\\s*total\\s*\\+', msg: "you add m to total, but don't save it. Write total <- total + m so the total keeps growing." }],
         check: `if (!exists("total", inherits = FALSE) || !exists("mean_mass", inherits = FALSE)) {
   "Not yet: keep the last two lines, so that total and mean_mass are created."
 } else if (!isTRUE(all.equal(total, 17900))) {
@@ -310,14 +445,14 @@ mean_mass`,
 } else if (!isTRUE(all.equal(mean_mass, 3580))) {
   paste0("Not yet: mean_mass is ", format(mean_mass), ", but it should be 3580.")
 } else {
-  "Correct: the mean mass is 3580 g."
+  "Correct: the mean mass is 3580 g. You've written your first loop."
 }`
       },
       py: {
         starter: `masses = [3750, 3800, 3250, 3450, 3650]
 total = 0
 
-# Write a for loop here that adds each mass to total
+# Write your loop here
 
 
 
@@ -326,15 +461,16 @@ print(mean_mass)`,
         answer: `masses = [3750, 3800, 3250, 3450, 3650]
 total = 0
 
+# Add each mass to the total
 for m in masses:
     total = total + m
 
 mean_mass = total / len(masses)
 print(mean_mass)`,
-        hint: `<p>Start with the loop from the example above. On the indented line, replace <code>print(m)</code> with a line that adds <code>m</code> to the total: <code>total = total + m</code></p>`,
+        hint: `<p>Copy the 2-line loop from the example. Then replace <code>print(m)</code> with <code>total = total + m</code>, keeping the 4 spaces in front.</p>`,
         clear: ['total', 'mean_mass', 'm'],
-        mustInclude: 'for\\s+\\w+\\s+in\\b',
-        mustIncludeMsg: 'Nearly: the answer is right, but try it with a for loop, as the exercise asks.',
+        require: [['for\\s+\\w+\\s+in\\b', 'Nearly: the answer is right, but try it with a for loop, as the exercise asks.']],
+        tips: [{ code: 'total\\s*\\+\\s*m', not: 'total\\s*=\\s*total\\s*\\+', msg: "you add m to total, but don't save it. Write total = total + m so the total keeps growing." }],
         check: `def _check():
     g = globals()
     if "total" not in g or "mean_mass" not in g:
@@ -343,7 +479,7 @@ print(mean_mass)`,
         return f"Not yet: total is {g['total']}, but the five masses add up to 17900. Is the adding line indented inside the loop?"
     if abs(g["mean_mass"] - 3580) > 1e-9:
         return f"Not yet: mean_mass is {g['mean_mass']}, but it should be 3580."
-    return "Correct: the mean mass is 3580 g."
+    return "Correct: the mean mass is 3580 g. You've written your first loop."
 _check()`
       }
     }

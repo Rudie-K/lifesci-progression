@@ -12,6 +12,7 @@
   if (!root) throw new Error('No workbook on this page');
   const pageKey = root.dataset.workbook;
   const NAMES = { r: 'R', py: 'Python' };
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -23,12 +24,15 @@
   let lang = fixed || store.get('wb-lang') || 'r';
   if (!NAMES[lang]) lang = 'r';
   const toggle = root.querySelector('.wb-toggle');
+  const restartBtn = root.querySelector('.wb-restart');
 
   function setLang(l) {
     lang = l;
     root.dataset.wbLang = l;
+    document.documentElement.dataset.wbLang = l; // so R/Python text outside the exercises switches too
     if (!fixed) store.set('wb-lang', l);
     if (toggle) toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false'));
+    if (restartBtn) restartBtn.textContent = 'Restart ' + NAMES[l];
     boxes.forEach(b => b.load());
     Promise.resolve(startEngine(l)).catch(() => {});
   }
@@ -41,8 +45,10 @@
     if (l !== lang || !statusEl) return;
     statusEl.dataset.state = s;
     statusEl.textContent = text;
+    if (restartBtn) restartBtn.disabled = s !== 'ready';
     boxes.forEach(b => b.refreshButtons());
   }
+  const READY = l => NAMES[l] + ' is ready. Your code runs here in the browser.';
 
   // ---------- Engines ----------
   const engines = {};
@@ -54,7 +60,7 @@
         throw err;
       });
     } else if (state[l] === 'ready') {
-      setStatus(l, 'ready', NAMES[l] + ' is ready. Your code runs here in the browser.');
+      setStatus(l, 'ready', READY(l));
     } else if (state[l] === 'loading') {
       setStatus(l, 'loading', 'Starting ' + NAMES[l] + ' in your browser. The first time can take up to a minute.');
     }
@@ -87,7 +93,7 @@
     }
     for (const [name, bytes] of await fetchData()) await webR.FS.writeFile('/home/web_user/' + name, bytes);
     await webR.evalRVoid('options(width = 70)');
-    setStatus('r', 'ready', 'R is ready. Your code runs here in the browser.');
+    setStatus('r', 'ready', READY('r'));
     return {
       async run(code) {
         const shelter = await new webR.Shelter();
@@ -106,6 +112,12 @@
       },
       async clear(names) {
         if (names && names.length) await webR.evalRVoid('suppressWarnings(rm(list = c(' + names.map(n => JSON.stringify(n)).join(', ') + ')))');
+      },
+      async reset() {
+        await webR.evalRVoid(`rm(list = ls(globalenv(), all.names = TRUE), envir = globalenv())
+keep <- paste0("package:", c("stats", "graphics", "grDevices", "utils", "datasets", "methods", "base"))
+for (p in setdiff(grep("^package:", search(), value = TRUE), keep)) try(detach(p, character.only = TRUE), silent = TRUE)
+suppressWarnings(rm(keep, p))`);
       }
     };
   }
@@ -140,7 +152,8 @@
     let sink = null;
     py.setStdout({ batched: s => { if (sink) sink.push({ type: 'out', text: s }); } });
     py.setStderr({ batched: s => { if (sink) sink.push({ type: 'err', text: s }); } });
-    setStatus('py', 'ready', 'Python is ready. Your code runs here in the browser.');
+    const startNames = py.runPython('list(globals().keys())').toJs();
+    setStatus('py', 'ready', READY('py'));
     return {
       async run(code) {
         sink = [];
@@ -163,54 +176,79 @@
       },
       async clear(names) {
         if (names && names.length) await py.runPythonAsync('for _n in ' + JSON.stringify(names) + ':\n    globals().pop(_n, None)');
+      },
+      async reset() {
+        await py.runPythonAsync('_keep = set(' + JSON.stringify(startNames) + ')\nfor _n in [k for k in list(globals()) if k not in _keep]:\n    globals().pop(_n, None)\nglobals().pop("_n", None)\nglobals().pop("_keep", None)');
       }
     };
   }
 
-  // ---------- Error explanations ----------
+  // ---------- Explanations ----------
+  // Checked in order. "err" is matched against the first error line, "code" against the student's code.
+  // The first match explains the error in plain English.
   const EXPLAIN = {
     r: [
-      [/object '([^']+)' not found/, m => `R can't find anything called <code>${esc(m[1])}</code>. Check the spelling (R cares about capital letters) and that the line that creates it has run.`],
-      [/could not find function "([^"]+)"/, m => `R doesn't know a function called <code>${esc(m[1])}</code>. Check the spelling. If it comes from a package, switch the package on first with <code>library()</code>.`],
-      [/there is no package called/, () => `That package isn't installed. Check the spelling of its name. In RStudio you install a package once with <code>install.packages("name")</code>.`],
-      [/cannot open (file|the connection)|No such file/, () => `R can't find that file. Check the name is spelled exactly right and sits inside quotation marks, for example <code>"penguins.csv"</code>.`],
-      [/unexpected end of input|INCOMPLETE/, () => `Something was opened but never closed: usually a bracket <code>(</code> or <code>{</code>, or a quotation mark. Count them in pairs.`],
-      [/unexpected/, () => `R couldn't read that line. Look for a missing or extra bracket, comma or quotation mark, or two things written next to each other with nothing between them.`],
-      [/non-numeric argument to binary operator/, () => `You tried to do maths with text. Numbers shouldn't have quotation marks around them.`],
-      [/NAs introduced by coercion/, () => `R tried to turn text into a number and couldn't, so it used <code>NA</code> (missing) instead.`]
+      { err: /object '[^']+\.(csv|txt)' not found/, why: () => `File names need quotation marks around them, like <code>read.csv("penguins.csv")</code>. Without them, R looks for something you've saved with that name.` },
+      { err: /could not find function "clean_names"/, why: () => `<code>clean_names()</code> comes from the <code>janitor</code> package. Add <code>library(janitor)</code> on a line above it.` },
+      { err: /unexpected/, code: /\bfor\s+[A-Za-z._]\w*\s+in\b/, why: () => `In R, a <code>for</code> loop needs round brackets and curly braces: <code>for (m in masses) { ... }</code>` },
+      { err: /object '([^']+)' not found/, when: (m, code) => new RegExp('<-\\s*' + escRe(m[1]) + '\\s*$', 'm').test(code), why: m => `R can't find anything called <code>${esc(m[1])}</code>. If it's meant to be text, like a name, it needs quotation marks around it: <code>"${esc(m[1])}"</code>` },
+      { err: /object '([^']+)' not found/, why: m => `R can't find anything called <code>${esc(m[1])}</code>. Check the spelling (R cares about capital letters) and that the line that creates it has run.` },
+      { err: /could not find function "([^"]+)"/, why: m => `R doesn't know a function called <code>${esc(m[1])}</code>. Check the spelling. If it comes from a package, switch the package on first with <code>library()</code>.` },
+      { err: /there is no package called/, why: () => `That package isn't installed. Check the spelling of its name. In RStudio you install a package once with <code>install.packages("name")</code>.` },
+      { err: /cannot open (file|the connection)|No such file/, why: () => `R can't find that file. Check the name is spelled exactly right and sits inside quotation marks, for example <code>"penguins.csv"</code>.` },
+      { err: /unexpected end of input|INCOMPLETE/, why: () => `Something was opened but never closed: usually a bracket <code>(</code> or <code>{</code>, or a quotation mark. Count them in pairs.` },
+      { err: /unexpected/, why: () => `R couldn't read that line. Look for a missing or extra bracket, comma or quotation mark, or two things written next to each other with nothing between them.` },
+      { err: /non-numeric argument to binary operator/, why: () => `You tried to do maths with text. Numbers shouldn't have quotation marks around them.` },
+      { err: /NAs introduced by coercion/, why: () => `R tried to turn text into a number and couldn't, so it used <code>NA</code> (missing) instead.` }
     ],
     py: [
-      [/NameError: name '([^']+)' is not defined/, m => `Python can't find anything called <code>${esc(m[1])}</code>. Check the spelling (capital letters matter) and that the line that creates it has run.`],
-      [/IndentationError/, () => `Python uses spaces at the start of a line to see what belongs inside a loop. Each line inside a <code>for</code> loop needs 4 spaces in front. Press Tab to add them.`],
-      [/SyntaxError/, () => `Python couldn't read that line. Look for a missing bracket, quotation mark, comma, or the colon <code>:</code> at the end of a <code>for</code> line.`],
-      [/ModuleNotFoundError: No module named '([^']+)'/, m => `There's no package called <code>${esc(m[1])}</code>. Check the spelling after <code>import</code>.`],
-      [/ImportError: cannot import name '([^']+)'/, m => `There's nothing called <code>${esc(m[1])}</code> to import. Check the spelling: Python often suggests the right name at the end of the red line.`],
-      [/FileNotFoundError/, () => `Python can't find that file. Check the name is spelled exactly right and sits inside quotation marks, for example <code>"penguins.csv"</code>.`],
-      [/KeyError: '([^']+)'/, m => `There's no column called <code>${esc(m[1])}</code>. Print <code>penguins.columns</code> to see the exact names.`],
-      [/TypeError: (unsupported operand|can only concatenate|can't multiply)/, () => `You tried to do maths with text. Numbers shouldn't have quotation marks around them.`],
-      [/AttributeError/, () => `That name doesn't belong to this kind of object. Check the spelling after the dot.`]
+      { err: /NameError/, code: /<-/, why: () => `In Python you save a value with <code>=</code>, not <code>&lt;-</code> (that's R). Change <code>&lt;-</code> to <code>=</code>.` },
+      { err: /NameError: name 'pd'/, why: () => `<code>pd</code> only exists if you switch on pandas with its nickname: <code>import pandas as pd</code>` },
+      { err: /NameError: name 'clean_names'/, why: () => `<code>clean_names()</code> comes from our workshop file. Add <code>from workshop import clean_names</code> on a line above it.` },
+      { err: /NameError/, code: /read_csv\(\s*[A-Za-z_]/, why: () => `File names need quotation marks around them, like <code>pd.read_csv("penguins.csv")</code>.` },
+      { err: /(SyntaxError|IndentationError)/, code: /\bfor\s*\(|\{\s*$/m, why: () => `Python loops don't use round brackets or curly braces (that's R). Write <code>for m in masses:</code> and put 4 spaces in front of each line inside the loop.` },
+      { err: /NameError: name '([^']+)' is not defined/, when: (m, code) => new RegExp('=\\s*' + escRe(m[1]) + '\\s*$', 'm').test(code), why: m => `Python can't find anything called <code>${esc(m[1])}</code>. If it's meant to be text, like a name, it needs quotation marks around it: <code>"${esc(m[1])}"</code>` },
+      { err: /NameError: name '([^']+)' is not defined/, why: m => `Python can't find anything called <code>${esc(m[1])}</code>. Check the spelling (capital letters matter) and that the line that creates it has run.` },
+      { err: /IndentationError/, why: () => `Python uses spaces at the start of a line to see what belongs inside a loop. Each line inside a <code>for</code> loop needs 4 spaces in front. Press Tab to add them.` },
+      { err: /Missing parentheses in call to 'print'/, why: () => `<code>print</code> needs round brackets around what you want to show: <code>print(mass_kg)</code>` },
+      { err: /SyntaxError/, why: () => `Python couldn't read that line. Look for a missing bracket, quotation mark, comma, or the colon <code>:</code> at the end of a <code>for</code> line.` },
+      { err: /ModuleNotFoundError: No module named '([^']+)'/, why: m => `There's no package called <code>${esc(m[1])}</code>. Check the spelling after <code>import</code>.` },
+      { err: /ImportError: cannot import name '([^']+)'/, why: m => `There's nothing called <code>${esc(m[1])}</code> to import. Check the spelling: Python often suggests the right name at the end of the red line.` },
+      { err: /FileNotFoundError/, why: () => `Python can't find that file. Check the name is spelled exactly right and sits inside quotation marks, for example <code>"penguins.csv"</code>.` },
+      { err: /KeyError: '([^']+)'/, why: m => `There's no column called <code>${esc(m[1])}</code>. Print <code>list(penguins.columns)</code> to see the exact names.` },
+      { err: /is not callable/, why: () => `You've put round brackets <code>()</code> after something that isn't a function. For example, <code>penguins.columns</code> doesn't need brackets.` },
+      { err: /TypeError: (unsupported operand|can only concatenate|can't multiply)/, why: () => `You tried to do maths with text. Numbers shouldn't have quotation marks around them.` },
+      { err: /AttributeError/, why: () => `That name doesn't belong to this kind of object. Check the spelling after the dot.` }
     ]
   };
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-  function explain(l, text) {
-    for (const [re, fn] of EXPLAIN[l]) { const m = text.match(re); if (m) return fn(m); }
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function explain(l, errText, code) {
+    for (const rule of EXPLAIN[l]) {
+      const m = errText.match(rule.err);
+      if (!m) continue;
+      if (rule.code && !rule.code.test(code)) continue;
+      if (rule.when && !rule.when(m, code)) continue;
+      return rule.why(m);
+    }
     return null;
   }
 
   // ---------- Exercise boxes ----------
   const boxes = [];
   let busy = false;
+  let indexNoteShown = false;
 
   function makeBox(holder) {
     const id = holder.dataset.ex;
     const ex = (book.exercises || {})[id];
     if (!ex) return null;
+    const num = holder.dataset.num || id.replace(/\D/g, '');
     holder.innerHTML = `
       <div class="wb-editor">
         <div class="wb-gutter" aria-hidden="true"></div>
-        <textarea class="wb-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code for exercise ${esc(id.replace(/\D/g, ''))}"></textarea>
+        <textarea class="wb-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code for exercise ${esc(num)}" aria-describedby="wb-keys"></textarea>
       </div>
-      <p class="wb-keys">Run: Ctrl + Enter (Cmd + Enter on a Mac). Tab adds spaces; press Esc, then Tab, to leave the box.</p>
       <div class="wb-btns">
         <button type="button" class="btn dark wb-run">Run</button>
         <button type="button" class="btn line wb-check">Check</button>
@@ -220,13 +258,15 @@
       </div>
       <div class="wb-hint" hidden></div>
       <div class="wb-answer" hidden>
+        <p class="wb-ans-note">Try typing it in yourself. If you'd rather not, the button copies it into the box.</p>
         <pre class="code"><code></code></pre>
-        <button type="button" class="btn line wb-use">Put this answer in the box</button>
+        <button type="button" class="btn line wb-use">Copy this answer into the box</button>
       </div>
       <div class="wb-result" role="status" hidden></div>
       <div class="wb-output" hidden>
         <p class="wb-out-label">Output</p>
         <pre class="wb-out" aria-live="polite"></pre>
+        <p class="wb-out-note" hidden></p>
       </div>
       <div class="wb-explain" hidden></div>`;
     const ta = holder.querySelector('.wb-code');
@@ -263,16 +303,43 @@
       const out = q('.wb-out');
       out.textContent = '';
       let firstErr = null;
+      // Long printouts (a whole table) bury the feedback, so show the first 30 lines only.
+      const MAX_LINES = 40, KEEP_LINES = 30;
+      const outCount = lines.reduce((n, l) => n + (l.type === 'out' ? String(l.text).split('\n').length : 0), 0);
+      let shown = 0, hidden = 0, moreNote = null;
+      const addMoreNote = () => {
+        if (moreNote) return;
+        moreNote = document.createElement('span');
+        moreNote.className = 'o-none';
+        out.appendChild(moreNote);
+      };
       lines.forEach(l => {
         const span = document.createElement('span');
-        const t = l.text;
+        let t = l.text;
         let cls = 'o-out';
         if (l.type === 'err') cls = /^(Error|Line \d+:|\w*Error)/.test(t) ? 'o-err' : (/^Warning/.test(t) ? 'o-warn' : 'o-msg');
         if (cls === 'o-err' && !firstErr) firstErr = t;
+        if (cls === 'o-out' && outCount > MAX_LINES) {
+          const parts = String(t).split('\n');
+          const room = KEEP_LINES - shown;
+          if (room <= 0) { hidden += parts.length; addMoreNote(); return; }
+          shown += Math.min(parts.length, room);
+          if (parts.length > room) {
+            hidden += parts.length - room;
+            t = parts.slice(0, room).join('\n');
+            span.className = cls; span.textContent = t + '\n'; out.appendChild(span);
+            addMoreNote();
+            return;
+          }
+        }
         span.className = cls;
         span.textContent = t + '\n';
         out.appendChild(span);
       });
+      if (moreNote) {
+        moreNote.textContent = '...and ' + hidden + ' more lines, not shown here. To see just the first few rows of a table, use '
+          + (lang === 'r' ? 'head(), like head(penguins).' : '.head(), like penguins.head().') + '\n';
+      }
       if (!lines.length) {
         const span = document.createElement('span');
         span.className = 'o-none';
@@ -280,19 +347,46 @@
         out.appendChild(span);
       }
       q('.wb-output').hidden = false;
-      const ex2 = q('.wb-explain');
-      const why = firstErr ? explain(lang, firstErr) : null;
-      if (why) { ex2.innerHTML = '<p class="wb-out-label">What this error means</p><p>' + why + '</p>'; ex2.hidden = false; }
-      else { ex2.hidden = true; ex2.innerHTML = ''; }
+      // A one-off note the first time R prints its [1] counter.
+      const note = q('.wb-out-note');
+      if (lang === 'r' && !indexNoteShown && lines.some(l => l.type === 'out' && /^\s*\[1\]/.test(l.text))) {
+        note.textContent = 'The [1] at the start of a line just means "first value". You can ignore it.';
+        note.hidden = false;
+        indexNoteShown = true;
+      } else {
+        note.hidden = true;
+      }
+      const box = q('.wb-explain');
+      const why = firstErr ? explain(lang, firstErr, ta.value) : null;
+      if (why) { box.innerHTML = '<p class="wb-out-label">What this error means</p><p>' + why + '</p>'; box.hidden = false; }
+      else { box.hidden = true; box.innerHTML = ''; }
       return !!firstErr;
     }
 
     function showResult(text) {
       const r = q('.wb-result');
-      const ok = /^Correct/.test(text);
-      r.dataset.ok = ok ? 'yes' : 'no';
+      r.dataset.ok = /^Correct/.test(text) ? 'yes' : 'no';
       r.textContent = text;
       r.hidden = false;
+    }
+
+    function revealFeedback() {
+      const parts = ['.wb-explain', '.wb-output', '.wb-result'].map(q).filter(el => el && !el.hidden);
+      const last = parts[0];
+      if (!last) return;
+      const r = last.getBoundingClientRect();
+      if (r.bottom > window.innerHeight || r.top < 0) last.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    function verdictFor(spec, verdict, code) {
+      if (/^Correct/.test(verdict)) {
+        for (const [re, msg] of spec.require || []) if (!new RegExp(re).test(code)) return msg;
+        return verdict;
+      }
+      for (const tip of spec.tips || []) {
+        if (new RegExp(tip.code, 'm').test(code) && !(tip.not && new RegExp(tip.not, 'm').test(code))) return 'Not yet: ' + tip.msg;
+      }
+      return verdict;
     }
 
     async function run(withCheck) {
@@ -306,15 +400,14 @@
         if (withCheck) await eng.clear(spec.clear || []);
         const hadError = showOutput(await eng.run(ta.value));
         if (withCheck) {
-          let verdict = await eng.check(spec.check);
-          if (/^Correct/.test(verdict) && spec.mustInclude && !new RegExp(spec.mustInclude).test(ta.value)) verdict = spec.mustIncludeMsg || 'Nearly: the answer is right, but try it the way the exercise asks.';
-          if (hadError) verdict = /^Correct/.test(verdict)
-            ? 'Nearly: the answer is right, but there is still an error. Have a look at the red line in the output.'
-            : 'Not yet: there is an error in your code. Fix the red line in the output first, then press Check again.';
+          let verdict = hadError
+            ? 'Not yet: there is an error in your code. Read the red line in the output, fix it, then press Check again.'
+            : verdictFor(spec, await eng.check(spec.check), ta.value);
           showResult(verdict);
         }
       } finally {
         busy = false; boxes.forEach(b => b.refreshButtons());
+        revealFeedback();
       }
     }
 
@@ -336,7 +429,7 @@
       q('.wb-result').hidden = true; q('.wb-output').hidden = true; q('.wb-explain').hidden = true;
     });
 
-    const api = {
+    return {
       load() {
         const spec = cur();
         if (!spec) return;
@@ -355,13 +448,26 @@
         q('.wb-run').textContent = busy ? 'Running...' : (ready ? 'Run' : 'Waiting for ' + NAMES[lang] + '...');
       }
     };
-    return api;
   }
 
   root.querySelectorAll('.wb[data-ex]').forEach(h => { const b = makeBox(h); if (b) boxes.push(b); });
   if (toggle && !fixed) {
     toggle.hidden = false;
     toggle.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  }
+  if (restartBtn) {
+    restartBtn.hidden = false;
+    restartBtn.addEventListener('click', async () => {
+      const eng = await Promise.resolve(engines[lang]).catch(() => null);
+      if (!eng || busy || state[lang] !== 'ready') return;
+      busy = true; restartBtn.disabled = true; boxes.forEach(b => b.refreshButtons());
+      let ok = true;
+      try { await eng.reset(); } catch (e) { ok = false; } finally { busy = false; }
+      indexNoteShown = false;
+      setStatus(lang, 'ready', ok
+        ? NAMES[lang] + ' has restarted and forgotten everything you ran. Your code is still in the boxes.'
+        : NAMES[lang] + " couldn't restart. Reload the page to start fresh. Your code is still in the boxes.");
+    });
   }
   setLang(lang);
 }
