@@ -1,0 +1,75 @@
+/* Coding workbook: code boxes, buttons, output and feedback. Builds on style.css. */
+.wb-mono, .wb-code, .wb-gutter, .wb-out, pre.code, code {
+  font-family: "Atkinson Hyperlegible Mono", "Consolas", "Menlo", monospace;
+}
+code { font-size: .92em; background: var(--mist); padding: .05em .35em; border-radius: 6px; }
+pre code, .wb-hint code, .wb-explain code { background: none; padding: 0; }
+
+/* Language switch and engine status */
+.wb-bar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 18px 0 0; }
+.wb-toggle { display: inline-flex; border: 3px solid var(--slate); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.wb-toggle button { font: 700 17px "Inter", Arial, sans-serif; border: 0; background: none; color: var(--navy); padding: 10px 22px; min-height: 44px; cursor: pointer; }
+.wb-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.wb-status { margin: 0; padding: 10px 16px; border-radius: 14px; font-weight: 600; background: var(--pale); color: var(--ink); max-width: none; }
+.wb-status[data-state="loading"]::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .5em; border: 3px solid var(--slate); border-right-color: transparent; border-radius: 50%; vertical-align: -1px; }
+@media (prefers-reduced-motion: no-preference) { .wb-status[data-state="loading"]::before { animation: wbspin 1s linear infinite; } }
+@keyframes wbspin { to { transform: rotate(360deg); } }
+.wb-status[data-state="ready"] { background: #DDF0E4; color: #174A2C; }
+.wb-status[data-state="error"] { background: #FBE3E1; color: #7A1D14; }
+
+/* Show only the current language's text */
+[data-wb-lang="r"] [data-only="py"], [data-wb-lang="py"] [data-only="r"] { display: none !important; }
+
+/* Exercises */
+.ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 22px; }
+.ex { gap: 10px; min-width: 0; }
+.ex > * { min-width: 0; }
+.ex div[data-only] { display: grid; gap: 10px; }
+.ex h3 { margin: 0; }
+.ex p, .ex li { max-width: 72ch; }
+.ex .task { background: var(--mist); border-radius: 14px; padding: 12px 16px; color: var(--ink); max-width: none; }
+.ex .task b { color: var(--navy); }
+pre.code { margin: 4px 0; padding: 12px 16px; background: #F3F6F7; border: 2px solid var(--pale); border-radius: 12px; overflow-x: auto; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.part { margin-top: 10px; }
+
+/* Code box */
+.wb-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 3px solid var(--slate); border-radius: 14px; background: #fff; overflow: hidden; margin-top: 6px; }
+.wb-editor:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px #E0A100; }
+.wb-gutter { padding: 12px 10px 12px 14px; text-align: right; color: #6B8692; background: #F3F6F7; white-space: pre; font-size: 16px; line-height: 1.6; user-select: none; }
+.wb-code { display: block; width: 100%; border: 0; outline: 0; resize: none; padding: 12px 14px; font-size: 16px; line-height: 1.6; color: var(--ink); background: transparent; white-space: pre; overflow-x: auto; overflow-y: hidden; tab-size: 4; }
+.wb-keys { font-size: 14px; color: var(--slate-text); margin: 2px 0 0; max-width: none; }
+.wb-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.wb-btns .btn { min-height: 44px; padding: 8px 18px; font-size: 16px; }
+.btn.plain { background: transparent; border-color: transparent; color: var(--navy); text-decoration: underline; padding-inline: 8px; }
+.btn:disabled { opacity: .55; cursor: default; text-decoration: none; }
+
+.wb-hint, .wb-answer, .wb-explain { background: var(--paper); border: 2px dashed var(--slate); border-radius: 14px; padding: 12px 16px; }
+.wb-hint p, .wb-explain p { margin: .3em 0; max-width: none; }
+.wb-answer { border-style: solid; }
+.wb-answer .btn { margin-top: 6px; min-height: 44px; padding: 8px 18px; font-size: 16px; }
+
+.wb-result { margin: 0; padding: 12px 16px; border-radius: 14px; font-weight: 700; border: 2px solid; max-width: none; }
+.wb-result[data-ok="yes"] { background: #DDF0E4; border-color: #2E7D4F; color: #174A2C; }
+.wb-result[data-ok="no"] { background: #FFF2D1; border-color: #B7791F; color: #5A3B00; }
+
+.wb-output { border-radius: 14px; background: #10303A; color: #E8F1F4; padding: 10px 16px 14px; }
+.wb-out-label { margin: 0 0 4px; font: 800 14px "Nunito Sans", Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--slate-text); max-width: none; }
+.wb-output .wb-out-label { color: #9FC2CF; }
+.wb-out { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 16px; line-height: 1.5; max-height: 420px; overflow: auto; }
+.wb-out .o-err { color: #FFB4A8; font-weight: 700; }
+.wb-out .o-warn { color: #FFD98A; }
+.wb-out .o-msg { color: #B9D3DC; }
+.wb-out .o-none { color: #9FC2CF; font-style: normal; }
+.wb-explain { border-style: solid; border-color: #B7791F; background: #FFF8E6; }
+
+/* Help panel */
+.help { display: grid; gap: 6px; }
+.help p { margin: 0; }
+
+body.easy .wb-code, body.easy .wb-gutter, body.easy .wb-out, body.easy pre.code { font-size: 18px; line-height: 1.7; }
+body.easy .wb-editor { background: #FFFDF7; }
+
+@media (max-width: 640px) {
+  .wb-btns .btn { flex: 1 1 auto; justify-content: center; }
+  .wb-gutter { padding-left: 8px; }
+}
