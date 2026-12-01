@@ -1,9 +1,19 @@
 /* Coding workbook: code boxes, buttons, output and feedback. Builds on style.css. */
+/* Anything marked hidden stays hidden, even where a rule below sets display */
+[hidden] { display: none !important; }
 .wb-mono, .wb-code, .wb-gutter, .wb-out, pre.code, code {
   font-family: "Atkinson Hyperlegible Mono", "Consolas", "Menlo", monospace;
 }
 code { font-size: .92em; background: var(--mist); padding: .05em .35em; border-radius: 6px; }
 pre code, .wb-hint code, .wb-explain code { background: none; padding: 0; }
+/* Short bits of code in sentences stay on one line */
+.ex-side p code, .steps code, .help code { white-space: nowrap; }
+.steps code { background: #fff; border: 1px solid var(--pale); }
+/* A longer bit of code gets its own line */
+code.line { display: block; width: fit-content; max-width: 100%; overflow-x: auto; white-space: pre; margin-top: 6px; padding: .25em .6em; }
+
+/* The exercises section is wider than the rest of the site, so the code column has room */
+.wb-wide .wrap { width: min(1320px, 100% - 32px); }
 
 /* Language switch and engine status */
 .wb-bar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 18px 0 0; }
@@ -16,62 +26,122 @@ pre code, .wb-hint code, .wb-explain code { background: none; padding: 0; }
 @keyframes wbspin { to { transform: rotate(360deg); } }
 .wb-status[data-state="ready"] { background: #DDF0E4; color: #174A2C; }
 .wb-status[data-state="error"] { background: #FBE3E1; color: #7A1D14; }
+.wb-restart { min-height: 44px; padding: 8px 18px; font-size: 16px; }
 
 /* Show only the current language's text */
 [data-wb-lang="r"] [data-only="py"], [data-wb-lang="py"] [data-only="r"] { display: none !important; }
 
-/* Exercises */
-.ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 22px; }
-.ex { gap: 10px; min-width: 0; }
+/* Part headings: a clear break before each part, close to the cards they introduce */
+.part { margin: 52px 0 0; padding-top: 30px; border-top: 2px solid var(--pale); font-size: 26px; }
+details.errors + .part { margin-top: 36px; }
+.ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 18px; }
+
+/* Exercise card: title across the top, then instructions and buttons on the left,
+   code and output on the right. On narrower screens everything stacks:
+   instructions, code, buttons, then output. */
+.card.ex { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .ex > * { min-width: 0; }
-.ex div[data-only] { display: grid; gap: 10px; }
-.ex h3 { margin: 0; }
-.ex p, .ex li { max-width: 72ch; }
-.ex .task { background: var(--mist); border-radius: 14px; padding: 12px 16px; color: var(--ink); max-width: none; }
-.ex .task b { color: var(--navy); }
-pre.code { margin: 4px 0; padding: 12px 16px; background: #F3F6F7; border: 2px solid var(--pale); border-radius: 12px; overflow-x: auto; font-size: 16px; line-height: 1.55; color: var(--ink); }
-.part { margin-top: 10px; }
+.ex-head { display: grid; gap: 6px; }
+.ex-head .tag, .ex-head h3 { margin: 0; }
+.ex-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.ex-side p { margin: 0; max-width: 62ch; }
+.ex-side div[data-only] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.wb-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.wb { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+@media (min-width: 1000px) {
+  .card.ex {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: "head head" "side code" "ctrl code";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 34px; row-gap: 18px;
+  }
+  .ex-head { grid-area: head; }
+  .ex-side { grid-area: side; }
+  .wb-controls { grid-area: ctrl; }
+  .wb { grid-area: code; }
+}
+@media (max-width: 999px) {
+  .wb { display: contents; }
+  .ex-head { order: 1; }
+  .ex-side { order: 2; }
+  .wb-pad { order: 3; }
+  .wb-controls { order: 4; }
+  .wb-output { order: 5; }
+  .wb-explain { order: 6; }
+}
+@media (max-width: 520px) { .card.ex { padding: 20px 16px 18px; } }
+
+pre.code { margin: 0; padding: 12px 16px; background: #F3F6F7; border: 2px solid var(--pale); border-radius: 12px; overflow-x: auto; font-size: 16px; line-height: 1.55; color: var(--ink); }
+
+/* Numbered task steps */
+.steps-label { font-weight: 700; color: var(--navy); margin: 0 0 -4px; }
+.steps { margin: 0; padding: 12px 16px 12px 2.4em; background: var(--mist); border-radius: 14px; color: var(--ink); max-width: none; }
+.steps li { margin: 6px 0; padding-left: 4px; max-width: none; }
+.steps li::marker { font-weight: 800; color: var(--navy); }
 
 /* Code box */
-.wb-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 3px solid var(--slate); border-radius: 14px; background: #fff; overflow: hidden; margin-top: 6px; }
+.wb-pad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.wb-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.wb-code-bar .wb-out-label { margin: 0; }
+.wb-code-bar .btn.plain { min-height: 36px; padding: 4px 6px; font-size: 16px; }
+.wb-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 3px solid var(--slate); border-radius: 14px; background: #fff; overflow: hidden; }
 .wb-editor:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px #E0A100; }
 .wb-gutter { padding: 12px 10px 12px 14px; text-align: right; color: #4F6F7C; background: #F3F6F7; white-space: pre; font-size: 16px; line-height: 1.6; user-select: none; }
 .wb-code { display: block; width: 100%; border: 0; outline: 0; resize: none; padding: 12px 14px; font-size: 16px; line-height: 1.6; color: var(--ink); background: transparent; white-space: pre; overflow-x: auto; overflow-y: hidden; tab-size: 4; }
-.wb-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* Buttons */
+.wb-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .wb-btns .btn { min-height: 44px; padding: 8px 18px; font-size: 16px; }
 .btn.plain { background: transparent; border-color: transparent; color: var(--navy); text-decoration: underline; padding-inline: 8px; }
 .btn:disabled { opacity: .55; cursor: default; text-decoration: none; }
+@media (max-width: 640px) { .wb-btns .btn { flex: 1 1 auto; justify-content: center; } }
 
-.wb-hint, .wb-answer, .wb-explain { background: var(--paper); border: 2px dashed var(--slate); border-radius: 14px; padding: 12px 16px; }
-.wb-hint p, .wb-explain p { margin: .3em 0; max-width: none; }
-.wb-answer { border-style: solid; }
-.wb-answer .btn { margin-top: 6px; min-height: 44px; padding: 8px 18px; font-size: 16px; }
+/* Hint and answer */
+.wb-hint, .wb-answer { background: var(--paper); border: 2px dashed var(--slate); border-radius: 14px; padding: 12px 16px; }
+.wb-hint p { margin: .3em 0; max-width: none; }
+.wb-answer { border-style: solid; display: grid; gap: 10px; }
+.wb-answer .btn { justify-self: start; min-height: 44px; padding: 8px 18px; font-size: 16px; }
+.wb-ans-note { margin: 0; font-size: 15px; color: var(--slate-text); max-width: none; }
 
+/* Result of Check */
 .wb-result { margin: 0; padding: 12px 16px; border-radius: 14px; font-weight: 700; border: 2px solid; max-width: none; }
 .wb-result[data-ok="yes"] { background: #DDF0E4; border-color: #2E7D4F; color: #174A2C; }
 .wb-result[data-ok="no"] { background: #FFF2D1; border-color: #B7791F; color: #5A3B00; }
 
-.wb-output { border-radius: 14px; background: #10303A; color: #E8F1F4; padding: 10px 16px 14px; }
-.wb-out-label { margin: 0 0 4px; font: 800 14px "Nunito Sans", Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--slate-text); max-width: none; }
+/* Output */
+.wb-output { border-radius: 14px; background: #10303A; color: #E8F1F4; padding: 12px 16px 14px; display: grid; gap: 6px; }
+.wb-out-label { margin: 0; font: 800 14px "Nunito Sans", Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--slate-text); max-width: none; }
 .wb-output .wb-out-label { color: #9FC2CF; }
 .wb-out { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 16px; line-height: 1.5; max-height: 420px; overflow: auto; }
 .wb-out .o-err { color: #FFB4A8; font-weight: 700; }
 .wb-out .o-warn { color: #FFD98A; }
 .wb-out .o-msg { color: #B9D3DC; }
 .wb-out .o-none { color: #9FC2CF; font-style: normal; }
-.wb-explain { border-style: solid; border-color: #B7791F; background: #FFF8E6; }
+.wb-out-note { margin: 4px 0 0; padding-top: 8px; border-top: 1px solid #2D5260; font-size: 15px; color: #C9DDE4; max-width: none; }
+.wb-plots { display: grid; gap: 10px; }
+.wb-plots img { display: block; width: 100%; max-width: 680px; height: auto; background: #fff; border-radius: 10px; }
+
+/* What an error (or warning) means */
+.wb-explain { background: #FFF8E6; border: 2px solid #E7C98B; border-left: 6px solid #B7791F; border-radius: 14px; padding: 12px 16px; }
+.wb-explain[data-kind="warning"] { background: #F2F7F9; border-color: var(--pale); border-left-color: var(--slate); }
+.wb-explain p { margin: .3em 0; max-width: none; }
+.wb-explain .wb-out-label { margin-bottom: .2em; }
 
 /* Help panel */
-.help { display: grid; gap: 6px; }
+.help { display: grid; gap: 8px; }
 .help p { margin: 0; }
+.help ul { margin: 0; padding-left: 1.2em; }
+.help li { margin: 6px 0; max-width: none; }
+details.errors { margin-top: 18px; background: var(--paper); border: 2px solid var(--pale); border-radius: 14px; padding: 4px 18px; }
+details.errors summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: var(--navy); min-height: 44px; }
+details.errors table { border-collapse: collapse; width: 100%; margin: 4px 0 12px; }
+details.errors th, details.errors td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-top: 1px solid var(--pale); }
+details.errors th { width: 32%; }
+@media (max-width: 600px) { details.errors th, details.errors td { display: block; width: auto; padding: 4px 0; } details.errors td { border-top: 0; } }
 
-body.easy .wb-code, body.easy .wb-gutter, body.easy .wb-out, body.easy pre.code { font-size: 18px; line-height: 1.7; }
-body.easy .wb-editor { background: #FFFDF7; }
-
-@media (max-width: 640px) {
-  .wb-btns .btn { flex: 1 1 auto; justify-content: center; }
-  .wb-gutter { padding-left: 8px; }
-}
+/* Recap */
+.recap { margin: 0 0 14px; padding-left: 1.2em; }
+.recap li { margin: 6px 0; }
 
 /* Slimmer banner so the exercises start sooner */
 .hero.hero-slim .hero-panel { padding: clamp(22px, 4vw, 40px) clamp(20px, 4vw, 48px); }
@@ -79,23 +149,17 @@ body.easy .wb-editor { background: #FFFDF7; }
 .hero.hero-slim .pill { margin-bottom: 12px; }
 @media (max-width: 760px) { .hero.hero-slim .hero-art { display: none; } }
 
-/* Numbered task steps */
-.steps { margin: 0; padding: 12px 16px 12px 2.4em; background: var(--mist); border-radius: 14px; color: var(--ink); max-width: none; }
-.steps li { margin: 4px 0; padding-left: 4px; max-width: none; }
-.steps li::marker { font-weight: 800; color: var(--navy); }
-.steps-label { font-weight: 700; color: var(--navy); margin: 0; }
+/* Easier reading */
+body.easy .wb-code, body.easy .wb-gutter, body.easy .wb-out, body.easy pre.code { font-size: 18px; line-height: 1.7; }
+body.easy .wb-editor { background: #FFFDF7; }
 
-/* Restart, notes and help */
-.wb-restart { min-height: 44px; padding: 8px 18px; font-size: 16px; }
-.wb-out-note { margin: 8px 0 0; font-size: 15px; color: #C9DDE4; max-width: none; }
-.wb-ans-note { margin: 0 0 6px; font-size: 15px; color: var(--slate-text); max-width: none; }
-.help ul { margin: 0; padding-left: 1.2em; }
-.help li { margin: 4px 0; max-width: none; }
-details.errors { margin-top: 14px; background: var(--paper); border: 2px solid var(--pale); border-radius: 14px; padding: 4px 18px; }
-details.errors summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: var(--navy); min-height: 44px; }
-details.errors table { border-collapse: collapse; width: 100%; margin: 4px 0 12px; }
-details.errors th, details.errors td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-top: 1px solid var(--pale); }
-details.errors th { width: 32%; }
-.recap { margin: 0; padding-left: 1.2em; }
-.recap li { margin: 4px 0; }
-@media (max-width: 600px) { details.errors th, details.errors td { display: block; width: auto; padding: 4px 0; } details.errors td { border-top: 0; } }
+/* Goals at the top, and the can-do checklist at the end */
+.goals { display: grid; gap: 14px 40px; align-items: end; }
+@media (min-width: 900px) { .goals { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.goals h2 { margin-bottom: 10px; }
+.goal-list { margin: 0; padding-left: 1.2em; }
+.goal-list li { margin: 0 0 8px; }
+.goal-note { margin: 0; padding: 14px 18px; background: var(--pale); border-radius: 14px; color: var(--ink); }
+.cando { list-style: none; margin: 6px 0 16px; padding: 0; display: grid; gap: 8px; }
+.cando label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; padding: 6px 0; }
+.cando input { width: 22px; height: 22px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--navy); }
